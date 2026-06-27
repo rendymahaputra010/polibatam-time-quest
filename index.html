@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Polibatam Time Quest</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+	<script src="https://cdn.tailwindcss.com"></script>
+	<script>
+		tailwind.config = {
+			theme: {
+				extend: {
+					fontFamily: {
+						pixel: ['"Press Start 2P"', 'monospace']
+					},
+					boxShadow: {
+						pixel: '0 0 0 2px rgba(15, 23, 42, 0.9), 0 18px 60px rgba(15, 23, 42, 0.45)'
+					}
+				}
+			}
+		}
+	</script>
+	<style>
+		.pixel-border {
+			box-shadow: inset 0 0 0 2px rgba(255,255,255,0.08), 0 0 0 2px rgba(15,23,42,0.95);
+		}
+		.pixel-panel {
+			background: linear-gradient(180deg, rgba(15,23,42,0.94), rgba(2,6,23,0.98));
+		}
+		#gameCanvas {
+			image-rendering: pixelated;
+			image-rendering: crisp-edges;
+		}
+	</style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+	<div class="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.25),_transparent_30%),linear-gradient(180deg,_#020617_0%,_#0f172a_55%,_#111827_100%)]">
+		<div class="absolute inset-0 opacity-25 bg-[linear-gradient(rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-[size:32px_32px]"></div>
+
+		<main class="relative mx-auto flex min-h-screen max-w-[1500px] flex-col gap-4 p-4 lg:p-6">
+			<header class="pixel-border rounded-3xl border border-cyan-400/20 bg-slate-950/80 px-4 py-4 shadow-pixel lg:px-5">
+				<div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+					<div class="space-y-2">
+						<p class="font-pixel text-[10px] uppercase tracking-[0.35em] text-cyan-300">Polibatam Time Quest</p>
+						<h1 class="font-pixel text-lg leading-7 text-white sm:text-xl">Manajemen Waktu Mahasiswa - Pixel Adventure</h1>
+						<p class="max-w-3xl text-sm leading-6 text-slate-300">Jelajahi kampus mini, selesaikan misi harian, dan jaga energi sebelum stres naik.</p>
+					</div>
+					<div class="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:min-w-[700px]">
+						<div class="rounded-2xl border border-fuchsia-400/20 bg-fuchsia-500/10 px-4 py-3">
+							<p class="text-[10px] uppercase tracking-[0.25em] text-fuchsia-200/70">Level</p>
+							<p id="level-value" class="mt-2 font-pixel text-base text-white">1</p>
+						</div>
+						<div class="rounded-2xl border border-sky-400/20 bg-sky-500/10 px-4 py-3">
+							<p class="text-[10px] uppercase tracking-[0.25em] text-sky-200/70">Waktu</p>
+							<p id="time-value" class="mt-2 font-pixel text-base text-white">24:00</p>
+						</div>
+						<div class="rounded-2xl border border-emerald-400/20 bg-emerald-500/10 px-4 py-3">
+							<p class="text-[10px] uppercase tracking-[0.25em] text-emerald-200/70">Skor</p>
+							<p id="score-value" class="mt-2 font-pixel text-base text-white">0</p>
+						</div>
+						<div class="rounded-2xl border border-amber-400/20 bg-amber-500/10 px-4 py-3">
+							<p class="text-[10px] uppercase tracking-[0.25em] text-amber-200/70">Energi</p>
+							<p id="energy-value" class="mt-2 font-pixel text-base text-white">100%</p>
+						</div>
+						<div class="rounded-2xl border border-rose-400/20 bg-rose-500/10 px-4 py-3">
+							<p class="text-[10px] uppercase tracking-[0.25em] text-rose-200/70">Stres</p>
+							<p id="stress-value" class="mt-2 font-pixel text-base text-white">0%</p>
+						</div>
+					</div>
+				</div>
+			</header>
+
+			<section class="grid flex-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+				<div class="pixel-border relative overflow-hidden rounded-3xl border border-white/10 bg-slate-950/80 shadow-pixel">
+					<canvas id="gameCanvas" width="960" height="640" class="block h-[72vh] w-full max-h-[760px]"></canvas>
+					<div id="toast" class="pointer-events-none absolute left-4 top-4 hidden rounded-2xl border border-white/10 bg-slate-950/90 px-4 py-3 font-pixel text-[10px] uppercase tracking-[0.25em] text-cyan-200 shadow-pixel"></div>
+				</div>
+
+				<aside class="grid gap-4">
+					<section class="pixel-border rounded-3xl border border-white/10 bg-slate-950/80 p-4 shadow-pixel">
+						<p class="font-pixel text-[10px] uppercase tracking-[0.3em] text-fuchsia-200">Karakter</p>
+						<div class="mt-4 flex items-center gap-4">
+							<div id="portrait" class="flex h-20 w-20 items-center justify-center rounded-2xl border border-white/10 bg-slate-900 text-4xl">🧑‍🎓</div>
+							<div class="space-y-2">
+								<p id="character-name" class="font-pixel text-[11px] leading-5 text-white">Naya</p>
+								<p id="character-state" class="text-sm text-slate-300">Siap fokus.</p>
+							</div>
+						</div>
+					</section>
+
+					<section class="pixel-border rounded-3xl border border-white/10 bg-slate-950/80 p-4 shadow-pixel">
+						<p class="font-pixel text-[10px] uppercase tracking-[0.3em] text-cyan-200">Misi Hari Ini</p>
+						<div class="mt-4 space-y-3">
+							<div class="rounded-2xl border border-white/10 bg-white/5 px-3 py-3">
+								<p class="text-[10px] uppercase tracking-[0.22em] text-slate-400">Target</p>
+								<p id="mission-title" class="mt-2 font-pixel text-[11px] leading-5 text-white">Memuat...</p>
+							</div>
+							<div class="rounded-2xl border border-white/10 bg-white/5 px-3 py-3">
+								<p class="text-[10px] uppercase tracking-[0.22em] text-slate-400">Aksi</p>
+								<p id="mission-action" class="mt-2 font-pixel text-[11px] leading-5 text-white">-</p>
+							</div>
+							<div class="rounded-2xl border border-white/10 bg-white/5 px-3 py-3">
+								<p class="text-[10px] uppercase tracking-[0.22em] text-slate-400">Hadiah</p>
+								<p id="mission-reward" class="mt-2 font-pixel text-[11px] leading-5 text-white">-</p>
+							</div>
+						</div>
+					</section>
+
+					<section class="pixel-border rounded-3xl border border-white/10 bg-slate-950/80 p-4 shadow-pixel">
+						<p class="font-pixel text-[10px] uppercase tracking-[0.3em] text-emerald-200">Kontrol</p>
+						<div class="mt-4 grid grid-cols-3 gap-2 text-center text-[10px] font-pixel uppercase tracking-[0.2em] text-white">
+							<button class="rounded-2xl border border-white/10 bg-white/5 px-3 py-3" data-move="up">↑</button>
+							<div></div>
+							<button class="rounded-2xl border border-white/10 bg-white/5 px-3 py-3" data-action="interact">Space</button>
+							<button class="rounded-2xl border border-white/10 bg-white/5 px-3 py-3" data-move="left">←</button>
+							<button class="rounded-2xl border border-white/10 bg-white/5 px-3 py-3" data-move="down">↓</button>
+							<button class="rounded-2xl border border-white/10 bg-white/5 px-3 py-3" data-move="right">→</button>
+						</div>
+						<div class="mt-4 grid grid-cols-2 gap-2 text-[10px] font-pixel uppercase tracking-[0.2em] text-white">
+							<button id="restartBtn" class="rounded-2xl border border-cyan-400/20 bg-cyan-500/10 px-3 py-3">Restart</button>
+							<button id="helpBtn" class="rounded-2xl border border-violet-400/20 bg-violet-500/10 px-3 py-3">Help</button>
+						</div>
+						<div class="mt-2 grid grid-cols-2 gap-2 text-[10px] font-pixel uppercase tracking-[0.2em] text-white">
+							<button id="musicBtn" class="rounded-2xl border border-emerald-400/20 bg-emerald-500/10 px-3 py-3">Music On</button>
+							<button id="skipBtn" class="rounded-2xl border border-amber-400/20 bg-amber-500/10 px-3 py-3">Skip Level</button>
+						</div>
+					</section>
+
+					<section class="pixel-border rounded-3xl border border-white/10 bg-slate-950/80 p-4 shadow-pixel">
+						<p class="font-pixel text-[10px] uppercase tracking-[0.3em] text-amber-200">Tips</p>
+						<div class="mt-4 space-y-2 text-sm text-slate-300">
+							<p>Masuk area misi lalu tekan Space.</p>
+							<p>Kerja tepat waktu memberi skor lebih tinggi.</p>
+							<p>Istirahat saat energi turun.</p>
+							<p>Boss muncul setelah target level selesai.</p>
+						</div>
+					</section>
+
+					<section class="pixel-border rounded-3xl border border-white/10 bg-slate-950/80 p-4 shadow-pixel">
+						<p class="font-pixel text-[10px] uppercase tracking-[0.3em] text-rose-200">Boss Tracker</p>
+						<div class="mt-4 space-y-3 text-[10px] font-pixel uppercase tracking-[0.2em] text-white">
+							<div class="rounded-2xl border border-white/10 bg-white/5 px-3 py-3">
+								<p class="text-slate-400">Nama</p>
+								<p id="boss-name" class="mt-2 text-white">Belum muncul</p>
+							</div>
+							<div class="rounded-2xl border border-white/10 bg-white/5 px-3 py-3">
+								<p class="text-slate-400">HP</p>
+								<p id="boss-hp" class="mt-2 text-white">0 / 0</p>
+							</div>
+							<div class="rounded-2xl border border-white/10 bg-white/5 px-3 py-3">
+								<p class="text-slate-400">Target</p>
+								<p id="level-target" class="mt-2 text-white">Selesaikan misi level 1</p>
+							</div>
+						</div>
+					</section>
+				</aside>
+			</section>
+		</main>
+	</div>
+	<script src="script.js"></script>
+</body>
+</html>
